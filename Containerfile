@@ -35,20 +35,23 @@ COPY .konflux/requirements.hashes.*.txt .konflux/requirements.hermetic.txt ./
 ARG HERMETIC_BUILD=false
 ENV MATURIN_NO_INSTALL_RUST=1
 
-# RHEL 9.6 EUS Cargo cannot build the Rust 2024 meteorjson sdist.
-# Hermeto prefetches the checksum-pinned build-only toolchain for each architecture.
+# Keep UBI's build-only Rust and LLVM separate from RHOAI's system LLVM.
+# Hermeto verifies the RPM lockfile checksums; also verify Red Hat signatures.
 RUN if [ "${HERMETIC_BUILD}" = "true" ]; then \
-    toolchain="rust-1.95.0-$(uname -m)-unknown-linux-gnu" && \
-    tmpdir=$(mktemp -d) && \
-    tar -xJf "/cachi2/output/deps/generic/${toolchain}.tar.xz" -C "$tmpdir" && \
-    "$tmpdir/$toolchain/install.sh" --prefix=/opt/rust --disable-ldconfig \
-        --components="rustc,cargo,rust-std-$(uname -m)-unknown-linux-gnu" && \
-    rm -rf "$tmpdir" && \
-    /opt/rust/bin/rustc --version && /opt/rust/bin/cargo --version ;\
+        set -e; set -o pipefail; \
+        rpm_dir="/cachi2/output/deps/rpm/$(uname -m)/ubi-9-appstream-rpms"; \
+        mkdir -p /opt/rust; \
+        rpmkeys --import /etc/pki/rpm-gpg/RPM-GPG-KEY-redhat-release; \
+        for package in "$rpm_dir"/*.rpm; do \
+            rpmkeys --checksig "$package"; \
+            rpm2cpio "$package" | (cd /opt/rust && cpio --quiet -idm); \
+        done; \
     fi
-ENV PATH="/opt/rust/bin:${PATH}"
 
 RUN if [ "${HERMETIC_BUILD}" = "true" ]; then \
+        export PATH="/opt/rust/usr/bin:$PATH" && \
+        export LD_LIBRARY_PATH="/opt/rust/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" && \
+        rustc --version && cargo --version && \
         pip3.12 install --no-cache-dir --no-index --find-links ${PIP_FIND_LINKS} uv && \
         uv venv && \
         for f in requirements.hashes.wheel.txt requirements.hashes.source.txt requirements.hashes.wheel.pypi.txt; do \

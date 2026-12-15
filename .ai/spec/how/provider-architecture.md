@@ -36,3 +36,8 @@ configuration rather than independent CA arguments.
 
 The core sdist is prefetched separately as a generic artifact, pinned in
 `artifacts.lock.yaml`, and installed from local files in the hermetic build.
+Builder-only Rust and LLVM RPMs are pinned separately in
+`.konflux/rust/rpms.lock.yaml`. Both pipelines prefetch them as RPMs, but
+leave that repository disabled for DNF. The builder verifies the Red Hat
+signatures and extracts the toolchain under `/opt/rust` so it does not
+replace RHOAI's system LLVM or enter the runtime image.
