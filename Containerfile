@@ -33,6 +33,21 @@ COPY .konflux/requirements.hashes.*.txt .konflux/requirements.hermetic.txt ./
 # The sed strips --index-url lines because uv rejects multiple index URLs
 # when using --no-index --find-links.
 ARG HERMETIC_BUILD=false
+ENV MATURIN_NO_INSTALL_RUST=1
+
+# RHEL 9.6 EUS Cargo cannot build the Rust 2024 meteorjson sdist.
+# Hermeto prefetches the checksum-pinned build-only toolchain for each architecture.
+RUN if [ "${HERMETIC_BUILD}" = "true" ]; then \
+    toolchain="rust-1.95.0-$(uname -m)-unknown-linux-gnu" && \
+    tmpdir=$(mktemp -d) && \
+    tar -xJf "/cachi2/output/deps/generic/${toolchain}.tar.xz" -C "$tmpdir" && \
+    "$tmpdir/$toolchain/install.sh" --prefix=/opt/rust --disable-ldconfig \
+        --components="rustc,cargo,rust-std-$(uname -m)-unknown-linux-gnu" && \
+    rm -rf "$tmpdir" && \
+    /opt/rust/bin/rustc --version && /opt/rust/bin/cargo --version ;\
+    fi
+ENV PATH="/opt/rust/bin:${PATH}"
+
 RUN if [ "${HERMETIC_BUILD}" = "true" ]; then \
         pip3.12 install --no-cache-dir --no-index --find-links ${PIP_FIND_LINKS} uv && \
         uv venv && \

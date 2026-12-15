@@ -2,6 +2,13 @@
 metadata:
   version: "1.0"
 artifacts:
-  - download_url: "https://github.com/openshift/lightspeed-agent-base/releases/download/v0.1.2/lightspeed_agent_base-0.1.2.tar.gz"
-    checksum: "sha256:b3a0c6187d85d6be4433b18408ce94984fe869bbd56ffcf666763b885d05d841"
-    filename: "lightspeed_agent_base-0.1.2.tar.gz"
+  - download_url: "https://files.pythonhosted.org/packages/00/e0/c1a5131dc60efedb607607cef898c5ef9f01397b57ed986aef2169613dd6/lightspeed_agent_base-0.1.0.tar.gz"
+    checksum: "sha256:de75feeb9b20a2afa8a036e49a46c9dc9ef3ccb43ffbfd1ec78e802a4a12b7e8"
+    filename: "lightspeed_agent_base-0.1.0.tar.gz"
+  # Build-only toolchain for the meteorjson sdist (rust-version = "1.95").
+  - download_url: "https://static.rust-lang.org/dist/rust-1.95.0-x86_64-unknown-linux-gnu.tar.xz"
+    checksum: "sha256:2e0338f18ecbaa4a0f631b9e80e8b8e26bb6fe77dd5454fba8a70cf96c1e84a1"
+    filename: "rust-1.95.0-x86_64-unknown-linux-gnu.tar.xz"
+  - download_url: "https://static.rust-lang.org/dist/rust-1.95.0-aarch64-unknown-linux-gnu.tar.xz"
+    checksum: "sha256:094c9c36531911c5cc7dd6ab2d3069ab8dcd744d6239b0bda1387b243dfc391e"
+    filename: "rust-1.95.0-aarch64-unknown-linux-gnu.tar.xz"

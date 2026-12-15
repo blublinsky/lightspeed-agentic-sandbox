@@ -1182,6 +1182,11 @@ def _parse_uv_output(compiled: str) -> dict[str, dict[str, Any]]:
         if m and not line.startswith("#"):
             name = normalize_name(m.group(1))
             version = (m.group(2) or "").strip().lstrip("=")
+            if name == "lightspeed-agent-base":
+                # Hermeto installs this sdist from the generic artifact manifest.
+                current_package = None
+                in_via = False
+                continue
             if version:
                 current_package = name
                 in_via = False
